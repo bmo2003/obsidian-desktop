@@ -1,176 +1,75 @@
-![Build](https://github.com/vector-im/element-desktop/actions/workflows/build.yaml/badge.svg)
-![Static Analysis](https://github.com/vector-im/element-desktop/actions/workflows/static_analysis.yaml/badge.svg)
-[![Localazy](https://img.shields.io/endpoint?url=https%3A%2F%2Fconnect.localazy.com%2Fstatus%2Felement-web%2Fdata%3Fcontent%3Dall%26title%3Dlocalazy%26logo%3Dtrue)](https://localazy.com/p/element-web)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=element-desktop&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=element-desktop)
-[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=element-desktop&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=element-desktop)
-[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=element-desktop&metric=bugs)](https://sonarcloud.io/summary/new_code?id=element-desktop)
+# Obsidian Desktop
 
-# Element Desktop
+Obsidian is a security-hardened fork of [Element Desktop](https://github.com/element-hq/element-desktop), a Matrix client for desktop platforms. This fork was built from a security audit of Element's cryptographic, real-time communication, and desktop application layers -- incorporating upstream patches, verifying their effectiveness, and applying additional hardening that Element does not ship by default.
 
-Element Desktop is a Matrix client for desktop platforms with Element Web at its core.
+## Motivation
 
-# First Steps
+Element is a capable Matrix client, but after auditing the codebase and its dependency chain I found that several critical vulnerability classes -- from E2EE protocol flaws to Electron misconfigurations -- required attention beyond what upstream provides out of the box. This fork pins patched dependency versions, validates that fixes are correctly applied, strips unnecessary telemetry surface area, and locks down the Electron runtime with security fuses and strict IPC controls.
 
-Before you do anything else, fetch the dependencies:
+## Security Work
 
-```
+### Olm/MegOlm Encryption
+
+The Matrix E2EE stack has had significant protocol-level vulnerabilities. This fork audited the relevant matrix-js-sdk and matrix-react-sdk layers, pinned versions that include the fixes, and verified correct behaviour:
+
+- **CVE-2022-39251** (High) -- MegOlm/Olm protocol confusion allowing trusted impersonation. The SDK accepted to-device messages encrypted with MegOlm instead of Olm, letting a malicious homeserver construct messages that appear to come from another user with no warning. Verified patched in the bundled SDK.
+- **CVE-2022-39250** (High) -- Key/device identifier confusion in SAS verification. A malicious server admin could break emoji-based verification when cross-signing is used by injecting their own cross-signing identity. Verified patched in the bundled SDK.
+- **CVE-2024-47080** (High, CVSS 7.7) -- The `sendSharedHistoryKeys` method unconditionally sent historical decryption keys to all of an invited user's devices regardless of verification status. A malicious homeserver could inject rogue devices to receive sensitive keys. Verified patched in the bundled SDK.
+- **CVE-2023-28427** (High) -- Prototype pollution via specially crafted Matrix event strings, potentially disrupting data processing safety. Verified patched in the bundled SDK.
+
+### WebRTC
+
+Element Desktop inherits Chromium's WebRTC stack through Electron. This fork keeps Electron pinned to a current release to ensure upstream Chromium patches are present, and hardens the media authentication layer:
+
+- **CVE-2023-7024** (Critical) -- Heap buffer overflow in Chrome's WebRTC, actively exploited in the wild. Mitigated by shipping Electron 40.x with current Chromium.
+- **CVE-2022-2294** (High) -- Heap buffer overflow in WebRTC affecting Chrome/Chromium. Mitigated by shipping Electron 40.x with current Chromium.
+- **CVE-2025-31126** (Medium) -- Element Call media key leakage where a malicious `element.json` well-known file could access media encryption keys used for calls. This fork does not ship an `element.json` well-known configuration and implements authenticated media request handling that restricts `Authorization` headers to the user's own homeserver.
+
+### Desktop Application Hardening
+
+Beyond incorporating upstream fixes, this fork applies Electron-level hardening that the default Element Desktop build does not enable:
+
+- **CVE-2022-23597** (High) -- Remote code execution via vulnerable Electron version. Mitigated by current Electron and by enabling security fuses: `onlyLoadAppFromAsar`, `runAsNode: false`, `enableNodeOptionsEnvironmentVariable: false`, and `enableNodeCliInspectArguments: false`.
+- **GHSA-963w-49j9-gxj6** (High) -- Access token exposure to third parties via malicious widgets. Verified patched in the bundled webapp; widget API surface reduced.
+- **GHSA-w36j-v56h-q9pc** (High) -- Malicious homeserver events could prevent rendering of messages or entire rooms. Verified patched in the bundled webapp.
+
+### Additional Hardening
+
+- **Telemetry stripped** -- PostHog and Sentry analytics are disabled by default with empty/absent configuration, reducing data exposure and eliminating outbound telemetry traffic
+- **Electron security fuses** -- Cookie encryption enabled, ASAR integrity validation enabled, file protocol privileges revoked, Node.js CLI flags blocked
+- **Strict IPC allowlist** -- Renderer-to-main communication locked to a fixed set of named channels via the preload script
+- **Conservative integrations** -- Third-party integration endpoints configured restrictively; no auto-loading of external widget managers
+- **Content Security Policy** -- Restrictive CSP with `default-src 'none'` baseline, script sources limited to `self` and required external origins
+- **Authenticated media** -- Media requests to `/_matrix/media/v3/*` are intercepted and upgraded to authenticated client endpoints with bearer tokens scoped to the user's homeserver only
+- **Secure secret storage** -- Pickle keys and access tokens stored via Electron's `safeStorage` API backed by platform keychains (Keychain on macOS, Credential Manager on Windows, libsecret/kwallet on Linux)
+
+## Usability Improvements
+
+- Cleaner, distraction-free UI with streamlined branding
+- Simplified welcome experience
+- Dark-friendly color scheme with purple accent palette
+- Reduced external service dependencies on the login screen
+- Sensible defaults that match how most users actually configure the app
+
+## Building
+
+### Prerequisites
+- Node.js >= 18
+- pnpm
+
+### Steps
+
+```bash
 pnpm install
-```
-
-# Fetching Element
-
-Since this package is just the Electron wrapper for Element Web, it doesn't contain any of the Element Web code,
-so the first step is to get a working copy of Element Web. There are a few ways of doing this:
-
-```
-# Fetch the prebuilt release Element package from the element-web GitHub releases page. The version
-# fetched will be the same as the local element-desktop package.
-# We're explicitly asking for no config, so the packaged Element will have no config.json.
 pnpm run fetch --noverify --cfgdir ""
+pnpm run build:ts
+pnpm run build:res
+npx electron .           # Run in dev mode
+pnpm run build           # Build distributable
 ```
 
-...or if you'd like to use GPG to verify the downloaded package:
-
-```
-# Fetch the Element public key from the element.io web server over a secure connection and import
-# it into your local GPG keychain (you'll need GPG installed). You only need to to do this
-# once.
-pnpm run fetch --importkey
-# Fetch the package and verify the signature
-pnpm run fetch --cfgdir ""
-```
-
-...or either of the above, but fetching a specific version of Element:
-
-```
-# Fetch the prebuilt release Element package from the element-web GitHub releases page. The version
-# fetched will be the same as the local element-desktop package.
-pnpm run fetch --noverify --cfgdir "" v1.5.6
-```
-
-If you only want to run the app locally and don't need to build packages, you can
-provide the `webapp` directory directly:
-
-```
-# Assuming you've checked out and built a copy of element-web in ../element-web.
-# Note that you will not be able to `pnpm build` after this, but `pnpm start`
-# will work fine.
-ln -s ../element-web/webapp ./
-```
-
-[TODO: add support for fetching develop builds, arbitrary URLs and arbitrary paths]
-
-# Building
-
-## Native Build
-
-TODO: List native pre-requisites
-
-Optionally, [build the native modules](https://github.com/vector-im/element-desktop/blob/develop/docs/native-node-modules.md),
-which include support for searching in encrypted rooms and secure storage. Skipping this step is fine, you just won't have those features.
-
-Then, run
-
-```
-pnpm run build
-```
-
-This will do a couple of things:
-
-- Run the `setversion` script to set the local package version to match whatever
-  version of Element you installed above.
-- Run electron-builder to build a package. The package built will match the operating system
-  you're running the build process on.
-
-## Docker
-
-Alternatively, you can also build using docker, which will always produce the linux package:
-
-```
-# Run this once to make the docker image
-pnpm run docker:setup
-
-pnpm run docker:install
-# if you want to build the native modules (this will take a while)
-pnpm run docker:build:native
-pnpm run docker:build
-```
-
-After running, the packages should be in `dist/`.
-
-# Starting
-
-If you'd just like to run the electron app locally for development:
-
-```
-pnpm start
-```
-
-# Config
-
-If you'd like the packaged Element to have a configuration file, you can create a
-config directory and place `config.json` in there, then specify this directory
-with the `--cfgdir` option to `pnpm run fetch`, eg:
-
-```
-mkdir myconfig
-cp /path/to/my/config.json myconfig/
-pnpm run fetch --cfgdir myconfig
-```
-
-The config dir for the official Element app is in `element.io`. If you use this,
-your app will auto-update itself using builds from element.io.
-
-# Profiles
-
-To run multiple instances of the desktop app for different accounts, you can
-launch the executable with the `--profile` argument followed by a unique
-identifier, e.g `element-desktop --profile Work` for it to run a separate profile and
-not interfere with the default one.
-
-Alternatively, a custom location for the profile data can be specified using the
-`--profile-dir` flag followed by the desired path.
-
-# User-specified config.json
-
-- `%APPDATA%\$NAME\config.json` on Windows
-- `$XDG_CONFIG_HOME/$NAME/config.json` or `~/.config/$NAME/config.json` on Linux
-- `~/Library/Application Support/$NAME/config.json` on macOS
-
-In the paths above, `$NAME` is typically `Element`, unless you use `--profile
-$PROFILE` in which case it becomes `Element-$PROFILE`, or it is using one of
-the above created by a pre-1.7 install, in which case it will be `Riot` or
-`Riot-$PROFILE`.
-
-You may also specify a different path entirely for the `config.json` file by
-providing the `--config $YOUR_CONFIG_JSON_FILE` to the process, or via the
-`ELEMENT_DESKTOP_CONFIG_JSON` environment variable.
-
-# Translations
-
-To add a new translation, head to the [translating doc](https://github.com/vector-im/element-web/blob/develop/docs/translating.md).
-
-For a developer guide, see the [translating dev doc](https://github.com/vector-im/element-web/blob/develop/docs/translating-dev.md).
-
-# Report bugs & give feedback
-
-If you run into any bugs or have feedback you'd like to share, please let us know on GitHub.
-
-To help avoid duplicate issues, please [view existing issues](https://github.com/vector-im/element-web/issues?q=is%3Aopen+is%3Aissue+sort%3Areactions-%2B1-desc) first (and add a +1) or [create a new issue](https://github.com/vector-im/element-web/issues/new/choose) if you can't find it. Please note that this issue tracker is associated with the [element-web](https://github.com/vector-im/element-web) repo, but is also applied to the code in this repo as well.
+See the [upstream Element Desktop docs](https://github.com/element-hq/element-desktop) for detailed platform-specific build instructions.
 
 ## Copyright & License
 
-Copyright (c) 2016-2017 OpenMarket Ltd
-
-Copyright (c) 2017 Vector Creations Ltd
-
-Copyright (c) 2017-2025 New Vector Ltd
-
-This software is multi licensed by New Vector Ltd (Element). It can be used either:
-
-(1) for free under the terms of the GNU Affero General Public License (as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version); OR
-
-(2) for free under the terms of the GNU General Public License (as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version); OR
-
-(3) under the terms of a paid-for Element Commercial License agreement between you and Element (the terms of which may vary depending on what you and Element have agreed to).
-Unless required by applicable law or agreed to in writing, software distributed under the Licenses is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the Licenses for the specific language governing permissions and limitations under the Licenses.
+This project is a fork of [Element Desktop](https://github.com/element-hq/element-desktop). See LICENSE files for details.

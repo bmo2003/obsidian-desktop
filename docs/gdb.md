@@ -13,7 +13,7 @@ you will need debug symbols.
 2. Figure out which version of Electron your Element-Desktop is based on. The
    best way to do this is to figure out the version of Element-Desktop, then
    look at
-   [`package.json`](https://github.com/element-hq/element-desktop/blob/develop/package.json)
+   [`package.json`](https://github.com/element-hq/obsidian-desktop/blob/develop/package.json)
    for the corresponding version. There will be an entry within `dependencies` of
    `electron`: the value will tell you the version of Electron that was used for that version of Element-Desktop.
 
@@ -39,7 +39,7 @@ you will need debug symbols.
     ```
 
     Take all the contents of `debug`, and copy them into the Element-Desktop directory,
-    so that `electron.debug` is alongside the `element-desktop-nightly` executable.
+    so that `electron.debug` is alongside the `obsidian-desktop-nightly` executable.
 
-5. You now have a thing you can gdb as normal, either as `gdb --args element-desktop-nightly`, or
-   `gdb element-desktop-nightly core`.
+5. You now have a thing you can gdb as normal, either as `gdb --args obsidian-desktop-nightly`, or
+   `gdb obsidian-desktop-nightly core`.

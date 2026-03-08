@@ -1,0 +1,9 @@
+{
+    "appId": "im.obsidian.nightly",
+    "name": "obsidian-desktop-nightly",
+    "productName": "Obsidian Nightly",
+    "description": "Obsidian: secure communication (nightly unstable build)",
+    "protocols": ["io.obsidian.nightly", "obsidian"],
+    "linux.executableName": "obsidian-desktop-nightly",
+    "linux.deb.name": "obsidian-nightly"
+}

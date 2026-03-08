@@ -1,15 +1,14 @@
 {
-    "name": "element-desktop",
-    "productName": "Element",
+    "name": "obsidian-desktop",
+    "productName": "Obsidian",
     "main": "lib/electron-main.js",
     "exports": "./lib/electron-main.js",
     "version": "1.12.11",
-    "description": "Element: the future of secure communication",
+    "description": "Obsidian: secure communication",
     "author": {
-        "name": "Element",
-        "email": "support@element.io"
+        "name": "Obsidian"
     },
-    "homepage": "https://element.io",
+    "homepage": "",
     "repository": {
         "type": "git",
         "url": "https://github.com/vector-im/element-desktop"

@@ -1,0 +1,7 @@
+{
+    "appId": "im.obsidian.app",
+    "name": "obsidian-desktop",
+    "productName": "Obsidian",
+    "description": "Obsidian: secure communication",
+    "protocols": ["io.obsidian.desktop", "obsidian"]
+}

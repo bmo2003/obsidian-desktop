@@ -19,7 +19,7 @@ export class AutoLaunch extends BaseAutoLaunch {
         if (!AutoLaunch.internalInstance) {
             if (!Store.instance) throw new Error("Store not initialized");
             AutoLaunch.internalInstance = new AutoLaunch({
-                name: global.vectorConfig.brand || "Element",
+                name: global.vectorConfig.brand || "Obsidian",
                 isHidden: Store.instance.get("openAtLoginMinimised"),
                 mac: {
                     useLaunchAgent: true,

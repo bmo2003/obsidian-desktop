@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { test, expect } from "../../element-desktop-test.js";
+import { test, expect } from "../../obsidian-desktop-test.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 

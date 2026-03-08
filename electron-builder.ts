@@ -55,7 +55,7 @@ type Writable<T> = NonNullable<
 >;
 
 // Load the default variant as a base configuration
-const DEFAULT_VARIANT = path.join("element.io", "release", "build.json");
+const DEFAULT_VARIANT = path.join("obsidian.io", "release", "build.json");
 let variant: Variant = JSON.parse(fs.readFileSync(DEFAULT_VARIANT, "utf8"));
 
 /**
@@ -130,7 +130,7 @@ const config: Omit<Writable<Configuration>, "electronFuses"> & {
         target: ["tar.gz", "deb"],
         category: "Network;InstantMessaging;Chat",
         icon: "icon.png",
-        executableName: variant.name, // element-desktop or element-desktop-nightly
+        executableName: variant.name, // obsidian-desktop or obsidian-desktop-nightly
     },
     deb: {
         packageCategory: "net",

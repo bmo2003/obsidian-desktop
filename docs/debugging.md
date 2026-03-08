@@ -22,7 +22,7 @@ You are now debugging the code of the desktop app itself.
 When the app is shipped, electron's "fuses" are flipped, editing the electron binary itself to prevent certain features from being usable, one of which is debugging using `--inspect-brk` as above. You can flip the fuse back on Linux as follows:
 
 ```
-sudo npx @electron/fuses write --app /opt/Element/element-desktop EnableNodeCliInspectArguments=on
+sudo npx @electron/fuses write --app /opt/Element/obsidian-desktop EnableNodeCliInspectArguments=on
 ```
 
 A similar command will work, in theory, on mac and windows, except that this will break code signing (which is the point of fuses) so you would have to re-sign the app or somesuch.

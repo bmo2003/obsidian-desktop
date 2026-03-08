@@ -9,13 +9,13 @@
         "files": [
             {
                 "pattern": "src/i18n/strings/en_EN.json",
-                "file": "element-desktop.json",
+                "file": "obsidian-desktop.json",
                 "lang": "inherited"
             },
             {
                 "group": "existing",
                 "pattern": "src/i18n/strings/*.json",
-                "file": "element-desktop.json",
+                "file": "obsidian-desktop.json",
                 "excludes": ["src/i18n/strings/en_EN.json"],
                 "lang": "${autodetectLang}"
             }
@@ -25,7 +25,7 @@
     "download": {
         "files": [
             {
-                "conditions": "equals: ${file}, element-desktop.json",
+                "conditions": "equals: ${file}, obsidian-desktop.json",
                 "output": "src/i18n/strings/${langLsrUnderscore}.json"
             }
         ],

@@ -1,11 +1,11 @@
 ## Packaging nightlies
 
-Element Desktop nightly builds are build automatically by the [Github Actions workflow](https://github.com/vector-im/element-desktop/blob/develop/.github/workflows/build_and_deploy.yaml).
+Element Desktop nightly builds are build automatically by the [Github Actions workflow](https://github.com/vector-im/obsidian-desktop/blob/develop/.github/workflows/build_and_deploy.yaml).
 The schedule is currently set for once a day at 9am UTC. It will deploy to packages.element.io upon completion.
 
 ## Triggering a manual nightly build
 
-Simply go to https://github.com/vector-im/element-desktop/actions/workflows/build_and_deploy.yaml
+Simply go to https://github.com/vector-im/obsidian-desktop/actions/workflows/build_and_deploy.yaml
 
 1. Click `Run workflow`
 1. Feel free to make changes to the checkboxes depending on the circumstances
@@ -17,7 +17,7 @@ Simply go to https://github.com/vector-im/element-desktop/actions/workflows/buil
 
 For releasing Element Desktop, we assume the following prerequisites:
 
-- a tag of `element-desktop` repo with the Element Desktop version to be released set in `package.json`.
+- a tag of `obsidian-desktop` repo with the Element Desktop version to be released set in `package.json`.
 - an Element Web tarball published to GitHub with a matching version number.
 
 **Both of these are done automatically when you run the release automation.**

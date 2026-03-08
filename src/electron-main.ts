@@ -101,7 +101,7 @@ if (userDataPathInProtocol) {
         newUserDataPath += "-" + argv["profile"];
     }
     const newUserDataPathExists = isRealUserDataDir(newUserDataPath);
-    let oldUserDataPath = path.join(app.getPath("appData"), app.getName().replace("Element", "Riot"));
+    let oldUserDataPath = path.join(app.getPath("appData"), app.getName().replace("Obsidian", "Riot"));
     if (argv["profile"]) {
         oldUserDataPath += "-" + argv["profile"];
     }
@@ -214,10 +214,10 @@ function loadConfig(): Promise<void> {
                 await app.whenReady();
                 void dialog.showMessageBox({
                     type: "error",
-                    title: `Your ${global.vectorConfig.brand || "Element"} is misconfigured`,
+                    title: `Your ${global.vectorConfig.brand || "Obsidian"} is misconfigured`,
                     message:
-                        `Your custom ${global.vectorConfig.brand || "Element"} configuration contains invalid JSON. ` +
-                        `Please correct the problem and reopen ${global.vectorConfig.brand || "Element"}.`,
+                        `Your custom ${global.vectorConfig.brand || "Obsidian"} configuration contains invalid JSON. ` +
+                        `Please correct the problem and reopen ${global.vectorConfig.brand || "Obsidian"}.`,
                     detail: e.message || "",
                 });
             }
@@ -263,7 +263,7 @@ async function setupGlobals(): Promise<void> {
     const iconFile = `icon.${process.platform === "win32" ? "ico" : "png"}`;
     global.trayConfig = {
         icon_path: path.join(path.dirname(asarPath), "build", iconFile),
-        brand: global.vectorConfig.brand || "Element",
+        brand: global.vectorConfig.brand || "Obsidian",
     };
 }
 
@@ -522,7 +522,7 @@ app.on("ready", async () => {
                     buttons: [
                         _t("action|cancel"),
                         _t("action|close_brand", {
-                            brand: global.vectorConfig.brand || "Element",
+                            brand: global.vectorConfig.brand || "Obsidian",
                         }),
                     ],
                     message: _t("confirm_quit"),

@@ -20,7 +20,7 @@ interface BuildConfig {
 export function readBuildConfig(): BuildConfig {
     const packageJson = loadJsonFile(path.join(__dirname, "..", "package.json")) as JsonObject;
     return {
-        appId: (packageJson["electron_appId"] as string) || "im.riot.app",
+        appId: (packageJson["electron_appId"] as string) || "im.obsidian.app",
         protocol: (packageJson["electron_protocol"] as string) || "io.element.desktop",
     };
 }

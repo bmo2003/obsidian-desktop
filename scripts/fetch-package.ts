@@ -10,9 +10,9 @@ import { promises as stream } from "node:stream";
 import riotDesktopPackageJson from "../package.json";
 import { setPackageVersion } from "./set-version.js";
 
-const PUB_KEY_URL = "https://packages.riot.im/element-release-key.asc";
+const PUB_KEY_URL = "";
 const PACKAGE_URL_PREFIX = "https://github.com/element-hq/element-web/releases/download/";
-const DEVELOP_TGZ_URL = "https://develop.element.io/develop.tar.gz";
+const DEVELOP_TGZ_URL = "";
 const ASAR_PATH = "webapp.asar";
 
 async function downloadToFile(url: string, filename: string): Promise<void> {
